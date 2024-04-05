@@ -1,6 +1,7 @@
 import os
 import time
 import pandas as pd
+import matplotlib as plt
 
 from dotenv import load_dotenv
 
@@ -475,7 +476,10 @@ if __name__ == "__main__":
     openai = OpenAIAdapter(model="gpt-4", api_key=OPENAI_API_KEY)
     llmproxy = LLMProxy(route_type="cost")
 
-    prompts = []
+    # Commented out everything prompt or response to the prompt related so the csv will just numbers all on one line
+    prompt_number = []
+    prompt_size = [] # Size is in characters not tokens
+    # prompts = []
     openai_response = []
     openai_latency = []
     openai_cost = []
@@ -483,27 +487,31 @@ if __name__ == "__main__":
     llmproxy_latency = []
     llmproxy_cost = []
 
-    for prompt in sample_prompts:
+    for num, prompt in enumerate(sample_prompts, 1):
         response = call_models(
             prompt=prompt, openai=openai, llmproxy=llmproxy
         )
 
-        openai_response.append(response["openai"]["response"])
+        prompt_number.append(num)
+        prompt_size.append(len(prompt))
+        # prompts.append(prompt)
+        # openai_response.append(response["openai"]["response"])
         openai_latency.append(response["openai"]["latency"])
         openai_cost.append(response["openai"]["cost"])
-        llmproxy_response.append(response["llmproxy"]["response"])
+        # llmproxy_response.append(response["llmproxy"]["response"])
         llmproxy_latency.append(response["llmproxy"]["latency"])
         llmproxy_cost.append(response["llmproxy"]["cost"])
 
     df = pd.DataFrame({
-        'sample_prompt': prompt,
-        'openai_reponse': openai_response,
+        'prompt_number': prompt_number,
+        'prompt_size': prompt_size,
+        # 'sample_prompt': prompts,
+        # 'openai_reponse': openai_response,
         'openai_latency': openai_latency,
         'openai_cost':openai_cost,
-        'llmproxy_response': llmproxy_response,
+        # 'llmproxy_response': llmproxy_response,
         'llmproxy_latency': llmproxy_latency,
         'llmproxy_cost': llmproxy_cost,
         })
 
     df.to_csv('cost-vs-gpt.csv', index=False)
-    print("The file RAN")
